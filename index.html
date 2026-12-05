@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="UTF-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Menzies Arrivals">
+<meta name="theme-color" content="#0b0f14">
+<title>Menzies Arrivals</title>
+<style>
+  :root {
+    --bg: #0b0f14; --panel: #121922; --line: #1f2a36;
+    --text: #e8eef5; --muted: #8fa1b3;
+    --amber: #ffc53d; --green: #3ddc84; --red: #ff5a5f; --blue: #5ab0ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); min-height: 100%; }
+  body {
+    font-family: -apple-system, "SF Pro Text", "DejaVu Sans", "Segoe UI", Arial, sans-serif;
+    padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+             max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    -webkit-text-size-adjust: 100%;
+  }
+  button { font: inherit; cursor: pointer; }
+
+  /* ---------- Nagłówek ---------- */
+  header {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    padding-bottom: 0; margin-bottom: 0;
+  }
+  h1 { font-size: clamp(20px, 3vw, 64px); color: var(--amber); letter-spacing: 0.04em; line-height: 1.1; }
+  h1 { grid-column: 2; text-align: center; }
+  h1 .menzies { display: block; color: var(--blue); }
+  h1 .arrivals { display: block; font-size: 0.55em; letter-spacing: 0.02em; margin-top: 0.1em; }
+  h1 small { display: block; font-size: 0.45em; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
+  .prawo { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; }
+  #zegar { font-size: clamp(24px, 3vw, 72px); font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
+  #data { font-size: clamp(11px, 1.1vw, 26px); color: var(--muted); text-align: right; }
+  .ikona {
+    background: var(--panel); border: 1px solid var(--line); color: var(--text);
+    border-radius: 10px; width: 44px; height: 44px; font-size: 20px;
+  }
+
+  #demo {
+    display: none; background: var(--blue); color: #000; font-weight: bold; border-radius: 8px;
+    text-align: center; padding: 8px; margin-bottom: 10px; font-size: clamp(12px, 1.1vw, 24px);
+  }
+
+  /* ---------- Lista lotów: duży ekran (monitor) ---------- */
+  .wiersz {
+    display: grid; align-items: center; gap: 0 14px;
+    grid-template-columns: 11em 1fr 1fr 12em;
+    grid-template-areas: "czas lot skad status";
+    padding: 0.16em 0.6em; border-bottom: 1px solid var(--line);
+    font-size: clamp(14px, 1.55vw, 46px); line-height: 1.1;
+  }
+  .wiersz:nth-child(even) { background: var(--panel); }
+  .naglowki { background: none !important; }
+  .naglowki > span { color: var(--muted) !important; font-size: 0.5em !important; font-weight: normal !important; letter-spacing: 0.1em; text-transform: uppercase; }
+  .czas { grid-area: czas; font-variant-numeric: tabular-nums; font-weight: bold; }
+  .czas .plan { display: block; font-size: 0.55em; color: var(--muted); font-weight: normal; }
+  .czas.spozniony .glowny { color: var(--red); }
+  .delayed {
+    display: inline-block; margin-left: 3em; vertical-align: middle;
+    font-size: 0.42em; font-weight: bold; letter-spacing: 0.06em;
+    color: var(--red); border: 1px solid var(--red); border-radius: 4px; padding: 0.3em 0.35em; line-height: 1.1;
+  }
+  .lot { grid-area: lot; color: var(--amber); font-weight: bold; }
+  .lot .linia { display: block; font-size: 0.55em; color: var(--muted); font-weight: normal; }
+  .skad { grid-area: skad; }
+  .term { grid-area: term; }
+  .stand { grid-area: stand; color: var(--green); font-weight: bold; font-size: 1.2em; font-variant-numeric: tabular-nums; }
+  .stand .etykieta { display: none; }
+  .status { grid-area: status; text-align: right; }
+  .cargo {
+    display: inline-block; font-size: 0.5em; background: var(--amber); color: #000;
+    padding: 0.1em 0.4em; border-radius: 4px; vertical-align: middle; margin-left: 0.4em;
+  }
+  .s-ok { color: var(--text); }
+  .s-blisko { color: var(--amber); font-weight: bold; }
+  .s-wyladowal { color: var(--green); font-weight: bold; }
+  .s-zly { color: var(--red); font-weight: bold; }
+  .wyladowal { opacity: 0.6; }
+
+  /* ---------- Lista lotów: telefon (wąski ekran) ---------- */
+  @media (max-width: 700px) {
+    .naglowki { display: none; }
+    .wiersz {
+      grid-template-columns: auto 1fr auto;
+      grid-template-areas:
+        "czas lot   status"
+        "skad skad  skad";
+      gap: 4px 12px; padding: 12px; margin-bottom: 8px;
+      border: 1px solid var(--line); border-radius: 12px; background: var(--panel) !important;
+      font-size: 17px;
+    }
+    .czas { font-size: 26px; }
+    .lot { font-size: 18px; }
+    .stand { font-size: 30px; text-align: right; line-height: 1; }
+    .stand .etykieta { display: block; font-size: 11px; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
+    .term { display: none; }
+    .skad { color: var(--muted); font-size: 14px; }
+    .skad .t { color: var(--text); }
+    .status { font-size: 15px; text-align: right; }
+    .delayed { margin-left: 0.8em; }
+  }
+  .skad .t { white-space: nowrap; }
+  @media (min-width: 701px) { .skad .t { display: none; } }
+
+  .sekcja {
+    margin: 0.3em 0 0;
+  }
+  h2.sekcja:first-of-type { margin-top: 0; }
+  .sekcja { padding-bottom: 0.15em; border-bottom: 3px solid var(--amber);
+    color: var(--amber); font-size: clamp(14px, 1.1vw, 26px); letter-spacing: 0.06em;
+  }
+  .ikona-lot { width: 1.5em; height: 1.5em; margin-left: 2em; vertical-align: -0.3em; color: var(--amber); }
+  .pusto { text-align: center; color: var(--muted); padding: 40px 10px; font-size: clamp(15px, 2vw, 40px); display: none; }
+
+  footer {
+    margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+    color: var(--muted); font-size: clamp(11px, 1vw, 22px);
+  }
+  #info.blad { color: var(--red); }
+
+  /* ---------- Okno ustawień ---------- */
+  #okno {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+    align-items: center; justify-content: center; padding: 16px; z-index: 10;
+  }
+  #okno.widoczne { display: flex; }
+  .karta {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+    padding: 20px; width: 100%; max-width: 460px;
+  }
+  .karta h2 { color: var(--amber); font-size: 20px; margin-bottom: 8px; }
+  .karta p { color: var(--muted); font-size: 14px; line-height: 1.45; margin-bottom: 12px; }
+  .karta input {
+    width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--line);
+    background: var(--bg); color: var(--text); font-size: 16px; margin-bottom: 12px;
+  }
+  .przyciski { display: flex; flex-direction: column; gap: 8px; }
+  .przyciski button { padding: 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 16px; }
+  .przyciski .glowny-btn { background: var(--amber); color: #000; border: none; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<script>
+  // ============================================================
+  //  USTAWIENIA – możesz bezpiecznie zmieniać tylko ten fragment
+  // ============================================================
+  const LOTNISKO = "LHR";
+  const LINIE = {
+    QR: "Qatar Airways",
+    ME: "Middle East Airlines",
+    AC: "Air Canada",
+    RJ: "Royal Jordanian",
+    MS: "EgyptAir",
+    SV: "Saudia",
+    TG: "Thai Airways",
+    LO: "LOT Polish Airlines"
+  };
+  // Dla wybranych linii: pokazuj tylko numery lotów z taką liczbą cyfr.
+  // Np. AC: [3] = tylko AC 868, AC 858 itd. (bez AC 2080).
+  const TYLKO_CYFRY = {
+    AC: [3]
+  };
+  const ILE_PRZYLOTOW = 7;  // ile przylotów pokazać
+  const ILE_ODLOTOW = 5;    // ile odlotów pokazać
+  const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
+  const START = "04:15";    // od której pobierać dane
+  const KONIEC = "23:00";   // do której pobierać dane
+  // Klucz API jest wpisany niżej (KLUCZ_WBUDOWANY). Nie udostępniaj tego pliku publicznie.
+  // ============================================================
+</script>
+
+<header>
+  <h1><span class="menzies">MENZIES</span></h1>
+  <div class="prawo">
+    <div>
+      <div id="zegar">--:--</div>
+      <div id="data"></div>
+    </div>
+    <button class="ikona" id="btnOdswiez" title="Refresh now" aria-label="Refresh now">↻</button>
+    <button class="ikona" id="btnUstawienia" title="Settings" aria-label="Settings">⚙︎</button>
+  </div>
+</header>
+
+<div id="demo">DEMO MODE – sample flights. Tap ⚙︎ and enter the API key to see live data.</div>
+
+<h2 class="sekcja">ARRIVALS<svg class="ikona-lot" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zm7.18-5.73l4.35 1.16 5.31 1.42c.8.21 1.62-.26 1.84-1.06.21-.8-.26-1.62-1.06-1.84l-5.31-1.42-2.76-9.02L10.12 2v8.28L5.15 8.95l-.93-2.32-1.45-.39v5.17l1.6.43 5.31 1.43z"/></svg></h2>
+<div class="lista">
+  <div class="wiersz naglowki">
+    <span class="czas">Time</span><span class="lot">Flight</span><span class="skad">From</span>
+    <span class="status">Status</span>
+  </div>
+  <div id="loty"></div>
+</div>
+<div class="pusto" id="pusto">No arrivals for our airlines in the next few hours.</div>
+
+<h2 class="sekcja">DEPARTURES<svg class="ikona-lot" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 1.82 3.16.77 1.33 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/></svg></h2>
+<div class="lista">
+  <div class="wiersz naglowki">
+    <span class="czas">Time</span><span class="lot">Flight</span><span class="skad">To</span>
+    <span class="status">Status</span>
+  </div>
+  <div id="odloty"></div>
+</div>
+<div class="pusto" id="pustoOdloty">No departures for our airlines in the next few hours.</div>
+
+<footer>
+  <span id="info">Starting…</span>
+  <span>Data: AeroDataBox (aerodatabox.com)</span>
+</footer>
+
+<div id="okno">
+  <div class="karta">
+    <h2>API key</h2>
+    <p>Paste the RapidAPI (AeroDataBox) key. It is saved on this device only.</p>
+    <input id="poleKlucz" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="e.g. 3f9a…">
+    <div class="przyciski">
+      <button class="glowny-btn" id="btnZapisz">Save and show flights</button>
+      <button id="btnDemo">Show demo mode</button>
+      <button id="btnZamknij">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ---------- Pomocnicze ----------
+  const $ = (id) => document.getElementById(id);
+  const dwie = (n) => String(n).padStart(2, "0");
+  const godzina = (d) => d ? dwie(d.getHours()) + ":" + dwie(d.getMinutes()) : "—";
+  const MIN = 60000;
+
+  // Pamięć urządzenia (w razie problemu działa bez niej)
+  const pamiec = {
+    czytaj(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    zapisz(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+    usun(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  };
+
+  const KLUCZ_WBUDOWANY = "";
+  let klucz = pamiec.czytaj("adb_klucz") || KLUCZ_WBUDOWANY;
+  let trybDemo = !klucz;
+
+  // AeroDataBox podaje czas jako "2026-12-02 08:15Z"
+  function czytajCzas(t) {
+    if (!t || !t.utc) return null;
+    const d = new Date(t.utc.replace(" ", "T"));
+    return isNaN(d) ? null : d;
+  }
+  const minutyOdPolnocy = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  function czyGodzinyPracy() {
+    const t = new Date(), m = t.getHours() * 60 + t.getMinutes();
+    return m >= minutyOdPolnocy(START) && m < minutyOdPolnocy(KONIEC);
+  }
+  function kodLinii(lot) {
+    if (lot.airline && lot.airline.iata) return lot.airline.iata.toUpperCase();
+    return (lot.number || "").split(" ")[0].toUpperCase();
+  }
+
+  function naszLot(lot) {
+    const kod = kodLinii(lot);
+    if (!LINIE[kod]) return false;
+    const dozwolone = TYLKO_CYFRY[kod];
+    if (!dozwolone) return true;
+    const cyfry = ((lot.number || "").match(/\d+/) || [""])[0].replace(/^0+/, "");
+    return dozwolone.includes(cyfry.length);
+  }
+
+  function przygotujLot(lot) {
+    const m = lot.movement || {};
+    const planowo = czytajCzas(m.scheduledTime);
+    const oczekiwany = czytajCzas(m.revisedTime) || czytajCzas(m.predictedTime) || planowo;
+    const lotnisko = m.airport || {};
+    return {
+      numer: lot.number || "?",
+      linia: LINIE[kodLinii(lot)] || (lot.airline && lot.airline.name) || "",
+      skad: (lotnisko.name || lotnisko.municipalityName || "") + (lotnisko.iata ? " (" + lotnisko.iata + ")" : ""),
+      terminal: m.terminal || "",
+      stand: m.gate || "",               // AeroDataBox podaje stand/bramkę w polu "gate"
+      status: lot.status || "Unknown",
+      cargo: !!lot.isCargo,
+      planowo, oczekiwany,
+      ladowanie: czytajCzas(m.runwayTime) || czytajCzas(m.revisedTime)
+    };
+  }
+
+  // ---------- Pobieranie danych ----------
+  let loty = [];
+  let odloty = [];
+  let ostatniePobranie = 0;
+  let ostatniSukces = null;
+  let trwa = false;
+
+  function pokazInfo(tekst, blad) {
+    $("info").textContent = tekst;
+    $("info").className = blad ? "blad" : "";
+  }
+
+  async function pobierzDane() {
+    if (trwa) return;
+    ostatniePobranie = Date.now();
+
+    if (trybDemo) {
+      loty = daneDemo();
+      odloty = daneDemoOdloty();
+      ostatniSukces = new Date();
+      $("demo").style.display = "block";
+      pokazInfo("Demo mode · " + godzina(ostatniSukces), false);
+      rysuj();
+      return;
+    }
+    $("demo").style.display = "none";
+
+    trwa = true;
+    pokazInfo("Loading data…", false);
+    const url = "https://aerodatabox.p.rapidapi.com/flights/airports/iata/" + LOTNISKO +
+      "?offsetMinutes=-60&durationMinutes=720&direction=Both" +
+      "&withLeg=false&withCancelled=true&withCodeshared=false" +
+      "&withCargo=true&withPrivate=false&withLocation=false";
+    try {
+      const odp = await fetch(url, {
+        headers: { "X-RapidAPI-Key": klucz, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" }
+      });
+      if (odp.status === 204) {
+        loty = []; odloty = [];
+      } else if (odp.status === 401 || odp.status === 403) {
+        throw new Error("wrong key or no AeroDataBox subscription (code " + odp.status + ")");
+      } else if (odp.status === 429) {
+        throw new Error("monthly request limit used up (code 429)");
+      } else if (!odp.ok) {
+        throw new Error("server returned code " + odp.status);
+      } else {
+        const dane = await odp.json();
+        loty = (dane.arrivals || []).filter(naszLot).map(przygotujLot);
+        odloty = (dane.departures || []).filter(naszLot).map(przygotujLot);
+      }
+      ostatniSukces = new Date();
+      pokazInfo("Updated at " + godzina(ostatniSukces), false);
+    } catch (e) {
+      const kiedy = ostatniSukces ? " · showing data from " + godzina(ostatniSukces) : "";
+      pokazInfo("Error: " + e.message + kiedy, true);
+    }
+    trwa = false;
+    rysuj();
+  }
+
+  // ---------- Status po polsku ----------
+  function opisStatusuOdlotu(l, teraz) {
+    const s = l.status;
+    if (s === "Canceled" || s === "CanceledUncertain") return ["Cancelled", "s-zly"];
+    if (s === "Departed" || s === "EnRoute" || s === "Arrived") return ["Departed " + godzina(l.ladowanie || l.oczekiwany), "s-wyladowal"];
+    if (s === "Boarding") return ["Boarding", "s-blisko"];
+    if (s === "GateClosed") return ["Gate closed", "s-blisko"];
+    const za = Math.round((l.oczekiwany - teraz) / MIN);
+    if (za <= 0) return ["Departing now", "s-blisko"];
+    if (za <= 30) return ["in " + za + " min", "s-blisko"];
+    if (za < 120) return ["in " + za + " min", "s-ok"];
+    return ["in " + Math.floor(za / 60) + " h " + (za % 60) + " min", "s-ok"];
+  }
+
+  function opisStatusu(l, teraz) {
+    const s = l.status;
+    if (s === "Canceled" || s === "CanceledUncertain") return ["Cancelled", "s-zly"];
+    if (s === "Diverted") return ["Diverted", "s-zly"];
+    if (s === "Arrived") return ["Landed " + godzina(l.ladowanie || l.oczekiwany), "s-wyladowal"];
+    const za = Math.round((l.oczekiwany - teraz) / MIN);
+    if (za <= 0) return ["Landing now", "s-blisko"];
+    if (za <= 30) return ["in " + za + " min", "s-blisko"];
+    if (za < 120) return ["in " + za + " min", "s-ok"];
+    return ["in " + Math.floor(za / 60) + " h " + (za % 60) + " min", "s-ok"];
+  }
+
+  // ---------- Rysowanie ----------
+  function el(tag, klasa, tekst) {
+    const e = document.createElement(tag);
+    if (klasa) e.className = klasa;
+    if (tekst !== undefined) e.textContent = tekst;
+    return e;
+  }
+
+  function rysuj() {
+    rysujListe(loty, "loty", "pusto", ILE_PRZYLOTOW, false);
+    rysujListe(odloty, "odloty", "pustoOdloty", ILE_ODLOTOW, true);
+  }
+
+  function rysujListe(lista, idBox, idPusto, ile, odlot) {
+    const teraz = new Date();
+    const zakonczony = (l) => odlot ? ["Departed", "EnRoute", "Arrived"].includes(l.status) : l.status === "Arrived";
+    const widoczne = lista
+      .filter((l) => {
+        // Pokazujemy tylko loty, które są jeszcze przed nami (godzina późniejsza niż teraz).
+        if (!l.oczekiwany) return false;
+        if (zakonczony(l)) return false;
+        if (l.status.startsWith("Cancel")) return l.planowo >= teraz;
+        return l.oczekiwany >= teraz;
+      })
+      .sort((a, b) => a.oczekiwany - b.oczekiwany)
+      .slice(0, ile);
+
+    const box = $(idBox);
+    box.innerHTML = "";
+    $(idPusto).style.display = widoczne.length ? "none" : "block";
+
+    for (const l of widoczne) {
+      const w = el("div", "wiersz" + (zakonczony(l) ? " wyladowal" : ""));
+      const opoz = l.planowo ? Math.round((l.oczekiwany - l.planowo) / MIN) : 0;
+
+      const spozniony = opoz >= 1 && !zakonczony(l) && !l.status.startsWith("Cancel");
+      const czas = el("div", "czas" + (spozniony ? " spozniony" : ""));
+      czas.appendChild(el("span", "glowny", godzina(l.oczekiwany)));
+      if (spozniony) czas.appendChild(el("span", "delayed", "DELAYED"));
+      if (spozniony || opoz <= -5) czas.appendChild(el("span", "plan", "sched " + godzina(l.planowo)));
+      w.appendChild(czas);
+
+      const lot = el("div", "lot", l.numer);
+      if (l.cargo) lot.appendChild(el("span", "cargo", "CARGO"));
+      lot.appendChild(el("span", "linia", l.linia));
+      w.appendChild(lot);
+
+      const skad = el("div", "skad", l.skad);
+      w.appendChild(skad);
+
+
+
+      const [st, kl] = odlot ? opisStatusuOdlotu(l, teraz) : opisStatusu(l, teraz);
+      w.appendChild(el("div", "status " + kl, st));
+      box.appendChild(w);
+    }
+  }
+
+  // ---------- Zegar ----------
+  const DNI = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function zegar() {
+    const t = new Date();
+    $("zegar").textContent = godzina(t);
+    $("data").textContent = DNI[t.getDay()] + ", " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
+  }
+
+  // ---------- Pętla: co minutę przeliczamy, co 15 min pobieramy ----------
+  function petla() {
+    if (czyGodzinyPracy() || trybDemo) {
+      if (Date.now() - ostatniePobranie >= CO_ILE_MINUT * MIN) pobierzDane();
+    } else {
+      pokazInfo("Outside working hours · updates resume at " + START + " (↻ to refresh manually)", false);
+    }
+    rysuj();
+  }
+
+  // Gdy wracasz do aplikacji na telefonie – od razu sprawdź, czy dane nie są stare
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { zegar(); petla(); } });
+
+  // ---------- Przyciski i okno ustawień ----------
+  function otworzOkno() { $("poleKlucz").value = klucz; $("okno").classList.add("widoczne"); }
+  function zamknijOkno() { $("okno").classList.remove("widoczne"); }
+  $("btnUstawienia").onclick = otworzOkno;
+  $("btnZamknij").onclick = zamknijOkno;
+  $("btnOdswiez").onclick = () => pobierzDane();
+  $("btnZapisz").onclick = () => {
+    const k = $("poleKlucz").value.trim();
+    if (!k) { $("poleKlucz").focus(); return; }
+    klucz = k; trybDemo = false;
+    pamiec.zapisz("adb_klucz", k);
+    zamknijOkno();
+    pobierzDane();
+  };
+  $("btnDemo").onclick = () => {
+    trybDemo = true; zamknijOkno(); pobierzDane();
+  };
+
+  // ---------- Dane demo ----------
+  function daneDemo() {
+    const teraz = Date.now();
+    const za = (m) => ({ utc: new Date(teraz + m * MIN).toISOString().slice(0, 16).replace("T", " ") + "Z" });
+    return [
+      ["QR 3", "QR", "Doha", "DOH", -20, -14, "Arrived", "4", false, "409"],
+      ["LO 281", "LO", "Warsaw", "WAW", 10, 10, "Approaching", "2", false, "213"],
+      ["QR 8155", "QR", "Doha", "DOH", 25, 40, "EnRoute", null, true, "601"],
+      ["SV 119", "SV", "Riyadh", "RUH", 45, 45, "EnRoute", "4", false, "412"],
+      ["AC 868", "AC", "Toronto", "YYZ", 60, 85, "Delayed", "2", false, "222"],
+      ["ME 201", "ME", "Beirut", "BEY", 95, 95, "EnRoute", "3", false, "331"],
+      ["MS 777", "MS", "Cairo", "CAI", 130, 130, "EnRoute", "2", false, null],
+      ["TG 910", "TG", "Bangkok", "BKK", 160, 150, "EnRoute", "2", false, null],
+      ["RJ 111", "RJ", "Amman", "AMM", 210, 210, "Expected", "4", false, null],
+      ["LO 279", "LO", "Warsaw", "WAW", 300, 300, "Canceled", "2", false, null]
+    ].map(([numer, kod, miasto, iata, plan, ocz, status, terminal, cargo, stand]) => przygotujLot({
+      number: numer, status, isCargo: cargo, airline: { iata: kod },
+      movement: { airport: { name: miasto, iata }, scheduledTime: za(plan), revisedTime: za(ocz), terminal, gate: stand }
+    }));
+  }
+
+  function daneDemoOdloty() {
+    const teraz = Date.now();
+    const za = (m) => ({ utc: new Date(teraz + m * MIN).toISOString().slice(0, 16).replace("T", " ") + "Z" });
+    return [
+      ["QR 4", "QR", "Doha", "DOH", -10, -8, "Departed"],
+      ["LO 282", "LO", "Warsaw", "WAW", 70, 70, "Expected"],
+      ["SV 120", "SV", "Riyadh", "RUH", 105, 120, "Delayed"],
+      ["AC 869", "AC", "Toronto", "YYZ", 140, 140, "Expected"],
+      ["QR 16", "QR", "Doha", "DOH", 185, 185, "Expected"],
+      ["ME 202", "ME", "Beirut", "BEY", 230, 230, "Expected"]
+    ].map(([numer, kod, miasto, iata, plan, ocz, status]) => przygotujLot({
+      number: numer, status, airline: { iata: kod },
+      movement: { airport: { name: miasto, iata }, scheduledTime: za(plan), revisedTime: za(ocz) }
+    }));
+  }
+
+  // ---------- Start ----------
+  zegar();
+  setInterval(zegar, 10000);
+  pobierzDane();
+  setInterval(petla, MIN);
+  if (trybDemo) otworzOkno();
+</script>
+</body>
+</html>
