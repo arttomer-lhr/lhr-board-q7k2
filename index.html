@@ -171,7 +171,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "10";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "11";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 7;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -203,7 +203,7 @@
   </div>
   <div id="loty"></div>
 </div>
-<div class="pusto" id="pusto">No arrivals for our airlines in the next few hours.</div>
+<div class="pusto" id="pusto">No more arrivals for our airlines today.</div>
 
 <h2 class="sekcja">DEPARTURES<svg class="ikona-lot" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 1.82 3.16.77 1.33 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/></svg></h2>
 <div class="lista">
@@ -213,7 +213,7 @@
   </div>
   <div id="odloty"></div>
 </div>
-<div class="pusto" id="pustoOdloty">No departures for our airlines in the next few hours.</div>
+<div class="pusto" id="pustoOdloty">No more departures for our airlines today.</div>
 
 <footer>
   <span id="info">Starting…</span>
@@ -393,6 +393,12 @@
     rysujListe(odloty, "odloty", "pustoOdloty", ILE_ODLOTOW, true);
   }
 
+  // Dzień pracy zaczyna się o godzinie START – wszystko przed nią liczy się jeszcze do poprzedniego dnia.
+  function dzienRoboczy(d) {
+    const x = new Date(d.getTime() - minutyOdPolnocy(START) * MIN);
+    return x.getFullYear() + "-" + x.getMonth() + "-" + x.getDate();
+  }
+
   function rysujListe(lista, idBox, idPusto, ile, odlot) {
     const teraz = new Date();
     const zakonczony = (l) => odlot ? ["Departed", "EnRoute", "Arrived"].includes(l.status) : l.status === "Arrived";
@@ -400,6 +406,8 @@
       .filter((l) => {
         // Pokazujemy tylko loty, które są jeszcze przed nami (godzina późniejsza niż teraz).
         if (!l.oczekiwany) return false;
+        // ...i tylko z dzisiejszego dnia pracy (jutrzejsze loty pojawiają się dopiero od START, np. 6:00).
+        if (dzienRoboczy(l.status.startsWith("Cancel") ? l.planowo : l.oczekiwany) !== dzienRoboczy(teraz)) return false;
         if (zakonczony(l)) return false;
         if (l.status.startsWith("Cancel")) return l.planowo >= teraz;
         return l.oczekiwany >= teraz;
