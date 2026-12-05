@@ -171,7 +171,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "12";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "13";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -345,7 +345,7 @@
         odloty = (dane.departures || []).filter(naszLot).map(przygotujLot);
       }
       ostatniSukces = new Date();
-      pokazInfo("Updated at " + godzina(ostatniSukces), false);
+      pokazInfo("Updated at " + godzina(ostatniSukces) + " · next update " + godzina(new Date((kwadrans(Date.now()) + 1) * CO_ILE_MINUT * MIN)), false);
     } catch (e) {
       const kiedy = ostatniSukces ? " · showing data from " + godzina(ostatniSukces) : "";
       pokazInfo("Error: " + e.message + kiedy, true);
@@ -468,10 +468,15 @@
     } catch (e) {}
   }
 
+  // Numer kwadransa (zmienia się równo o :00, :15, :30 i :45).
+  function kwadrans(ms) { return Math.floor(ms / (CO_ILE_MINUT * MIN)); }
+
   function petla() {
     sprawdzWersje();
     if (czyGodzinyPracy() || trybDemo) {
-      if (Date.now() - ostatniePobranie >= CO_ILE_MINUT * MIN) pobierzDane();
+      // Pobieramy równo o pełnych kwadransach (:00, :15, :30, :45).
+      // Jeśli dane pobrano przed chwilą (mniej niż 2 min temu, np. przy otwarciu), czekamy do następnego kwadransa.
+      if (kwadrans(Date.now()) !== kwadrans(ostatniePobranie) && Date.now() - ostatniePobranie >= 2 * MIN) pobierzDane();
     } else {
       pokazInfo("Outside working hours · updates resume at " + START + " (↻ to refresh manually)", false);
     }
@@ -540,7 +545,7 @@
   zegar();
   setInterval(zegar, 10000);
   pobierzDane();
-  setInterval(petla, MIN);
+  setInterval(petla, 20000);   // sprawdzamy co 20 sekund, żeby trafić w pełny kwadrans
   if (trybDemo) otworzOkno();
 </script>
 </body>
