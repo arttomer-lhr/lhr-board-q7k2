@@ -13,7 +13,7 @@
   :root {
     --bg: #0b0f14; --panel: #121922; --line: #1f2a36;
     --text: #e8eef5; --muted: #8fa1b3;
-    --amber: #ffc53d; --green: #3ddc84; --red: #ff5a5f; --blue: #5ab0ff;
+    --amber: #ffc53d; --pink: #ff7eb6; --green: #3ddc84; --red: #ff5a5f; --blue: #5ab0ff;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); color: var(--text); min-height: 100%; }
@@ -36,8 +36,8 @@
   h1 .arrivals { display: block; font-size: 0.55em; letter-spacing: 0.02em; margin-top: 0.1em; }
   h1 small { display: block; font-size: 0.45em; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
   .prawo { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; }
-  #zegar { color: var(--green); font-size: clamp(24px, 3vw, 72px); font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
-  #data { font-size: clamp(11px, 1.1vw, 26px); color: var(--green); text-align: right; }
+  #zegar { color: var(--pink); font-size: clamp(24px, 3vw, 72px); font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
+  #data { font-size: clamp(11px, 1.1vw, 26px); color: var(--pink); text-align: right; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
     border-radius: 10px; width: 44px; height: 44px; font-size: 20px;
@@ -171,7 +171,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "13";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "14";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
