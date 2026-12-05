@@ -88,7 +88,8 @@
   @media (max-width: 700px) {
     .naglowki { display: none; }
     .wiersz {
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 6.2em minmax(0, 1fr) auto;
+      align-items: start;
       grid-template-areas:
         "czas lot   status"
         "skad skad  skad";
@@ -104,7 +105,8 @@
     .skad { color: var(--muted); font-size: 14px; }
     .skad .t { color: var(--text); }
     .status { font-size: 15px; text-align: right; }
-    .delayed { margin-left: 0.8em; }
+    .delayed { display: block; width: max-content; margin: 3px 0 2px; font-size: 11px; }
+    .lot, .status { padding-top: 4px; }
   }
   .skad .t { white-space: nowrap; }
   @media (min-width: 701px) { .skad .t { display: none; } }
@@ -168,6 +170,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
+  const WERSJA = "6";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 7;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -443,7 +446,21 @@
   }
 
   // ---------- Pętla: co minutę przeliczamy, co 15 min pobieramy ----------
+  // Raz na 15 minut sprawdź, czy w internecie nie ma nowszej wersji tablicy – jeśli tak, przeładuj.
+  let ostatniSprawdzWersji = Date.now();
+  async function sprawdzWersje() {
+    if (!/^https?:/.test(location.protocol)) return;
+    if (Date.now() - ostatniSprawdzWersji < CO_ILE_MINUT * MIN) return;
+    ostatniSprawdzWersji = Date.now();
+    try {
+      const t = await (await fetch(location.pathname + "?wersja=" + Date.now(), { cache: "no-store" })).text();
+      const m = t.match(/const WERSJA = "([^"]+)"/);
+      if (m && m[1] !== WERSJA) location.reload();
+    } catch (e) {}
+  }
+
   function petla() {
+    sprawdzWersje();
     if (czyGodzinyPracy() || trybDemo) {
       if (Date.now() - ostatniePobranie >= CO_ILE_MINUT * MIN) pobierzDane();
     } else {
