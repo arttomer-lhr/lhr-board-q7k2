@@ -37,6 +37,7 @@
   h1 small { display: block; font-size: 0.45em; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
   .prawo { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; }
   #zegar { color: var(--pink); font-size: clamp(24px, 3vw, 72px); font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
+  #zegar .sek { color: #ffffff; }
   #data { font-size: clamp(11px, 1.1vw, 26px); color: var(--pink); text-align: right; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
@@ -171,7 +172,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "15";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "16";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -450,7 +451,10 @@
   const DNI = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   function zegar() {
     const t = new Date();
-    $("zegar").textContent = godzina(t);
+    // Godzina i minuty różowe, dwukropek i sekundy białe.
+    const z = $("zegar");
+    z.textContent = godzina(t);
+    z.appendChild(el("span", "sek", ":" + dwie(t.getSeconds())));
     $("data").textContent = DNI[t.getDay()] + ", " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
   }
 
@@ -543,7 +547,7 @@
 
   // ---------- Start ----------
   zegar();
-  setInterval(zegar, 10000);
+  setInterval(zegar, 1000);   // zegar odświeża się co sekundę
   pobierzDane();
   setInterval(petla, 20000);   // sprawdzamy co 20 sekund, żeby trafić w pełny kwadrans
   if (trybDemo) otworzOkno();
