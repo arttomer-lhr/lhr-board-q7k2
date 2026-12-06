@@ -47,6 +47,7 @@
   .prawo { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; }
   #zegar { color: var(--pink); font-size: clamp(24px, 3vw, 72px); font-weight: bold; font-variant-numeric: tabular-nums; text-align: right; }
   #zegar .sek { color: #ffffff; }
+  .temp { color: var(--amber); margin-left: 0.9em; white-space: nowrap; }
   #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: left; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
@@ -98,6 +99,10 @@
   @media (max-width: 700px) {
     header { grid-template-columns: auto 1fr auto; }
     h1 { grid-column: 1; text-align: left; justify-self: start; font-size: 30px; }
+    #data { white-space: nowrap; font-size: 13px; }
+    .temp { margin-left: 0.6em; }
+    .prawo { gap: 8px; }
+    .ikona { width: 40px; height: 40px; }
     .slonce { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: row; gap: 2.2em; font-size: 14px; margin-top: 6px; margin-bottom: 16px; }
     .sl-poz { display: flex; align-items: center; gap: 0.4em; }
     .sl-poz b { margin-left: 0.3em; }
@@ -186,7 +191,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "24";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "25";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -205,7 +210,7 @@
   <div class="prawo">
     <div>
       <div id="zegar">--:--</div>
-      <div id="data"></div>
+      <div id="data"><span id="dataTekst"></span><span id="temp" class="temp"></span></div>
     </div>
     <button class="ikona" id="btnOdswiez" title="Refresh now" aria-label="Refresh now">↻</button>
     <button class="ikona" id="btnUstawienia" title="Settings" aria-label="Settings">⚙︎</button>
@@ -500,7 +505,7 @@
     const z = $("zegar");
     z.textContent = godzina(t);
     z.appendChild(el("span", "sek", ":" + dwie(t.getSeconds())));
-    $("data").textContent = DNI[t.getDay()] + ", " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
+    $("dataTekst").textContent = DNI[t.getDay()] + ", " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
   }
 
   // ---------- Pętla: co minutę przeliczamy, co 15 min pobieramy ----------
@@ -590,11 +595,23 @@
     }));
   }
 
+  // ---------- Temperatura na Heathrow (Open-Meteo, bez klucza, nie zużywa jednostek AeroDataBox) ----------
+  async function pobierzTemperature() {
+    try {
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=51.47&longitude=-0.4543&current=temperature_2m");
+      const d = await r.json();
+      const t = Math.round(d.current.temperature_2m);
+      $("temp").textContent = (t > 0 ? "+" : "") + (t === 0 ? 0 : t) + "°C";
+    } catch (e) { /* brak internetu – zostawiamy poprzednią wartość */ }
+  }
+
   // ---------- Start ----------
   zegar();
   setInterval(zegar, 1000);   // zegar odświeża się co sekundę
   pobierzDane();
-  setInterval(petla, 20000);   // sprawdzamy co 20 sekund, żeby trafić w pełny kwadrans
+  setInterval(petla, 20000);
+  pobierzTemperature();
+  setInterval(pobierzTemperature, 30 * MIN);   // temperatura co 30 minut   // sprawdzamy co 20 sekund, żeby trafić w pełny kwadrans
   if (trybDemo) otworzOkno();
 </script>
 </body>
