@@ -46,7 +46,7 @@
   .sl-zach { color: #ff8a3d; }
   .prawo { grid-column: 3; justify-self: end; display: flex; align-items: center; gap: 12px; }
   #zegar { color: var(--pink); font-size: clamp(24px, 3vw, 72px); font-weight: bold; font-variant-numeric: tabular-nums; text-align: center; }
-  #zegar .sek { color: #ffffff; }
+  #zegar .sek { color: #ffffff; font-size: 0.7em; }
   .temp { color: var(--amber); margin-left: 0.9em; white-space: nowrap; }
   .temp .st-c { font-size: 0.5em; }
   #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: left; }
@@ -192,7 +192,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "27";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "28";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
