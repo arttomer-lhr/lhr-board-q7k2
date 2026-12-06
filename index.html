@@ -82,7 +82,6 @@
   }
   .lot { grid-area: lot; color: var(--amber); font-weight: bold; }
   @media (min-width: 701px) { .lot { padding-left: 20%; } .skad { padding-left: 36%; } .wiersz:not(.naglowki) { min-height: 2.06em; } }
-  .typ { grid-column: 3 / 5; grid-row: 1; align-self: center; width: 22%; margin-left: 48.5%; text-align: center; white-space: nowrap; pointer-events: none; }
   .kolejka { grid-area: lot; align-self: center; width: 10%; margin-left: 87%; text-align: center; color: #2fb06a; font-weight: bold; font-variant-numeric: tabular-nums; pointer-events: none; }
   .lot .linia { display: block; font-size: 0.55em; color: var(--muted); font-weight: normal; }
   .skad { grid-area: skad; }
@@ -131,7 +130,6 @@
     .skad { color: var(--muted); font-size: 14px; }
     .skad .t { color: var(--text); }
     .status { font-size: 22px; text-align: right; white-space: nowrap; justify-self: end; }
-    .typ { display: none; }
     .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: 22px; }
     .lot { overflow: visible; }
     .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
@@ -213,7 +211,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "54";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "55";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -244,7 +242,7 @@
 <h2 class="sekcja">ARRIVALS<svg class="ikona-lot" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zm7.18-5.73l4.35 1.16 5.31 1.42c.8.21 1.62-.26 1.84-1.06.21-.8-.26-1.62-1.06-1.84l-5.31-1.42-2.76-9.02L10.12 2v8.28L5.15 8.95l-.93-2.32-1.45-.39v5.17l1.6.43 5.31 1.43z"/></svg></h2>
 <div class="lista">
   <div class="wiersz naglowki">
-    <span class="czas">Time</span><span class="lot">Flight</span><span class="kolejka">Count</span><span class="skad">From</span><span class="typ">Aircraft</span>
+    <span class="czas">Time</span><span class="lot">Flight</span><span class="kolejka">Count</span><span class="skad">From</span>
     <span class="status">Status</span>
   </div>
   <div id="loty"></div>
@@ -254,7 +252,7 @@
 <h2 class="sekcja">DEPARTURES<svg class="ikona-lot" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19v2h-19zm19.57-9.36c-.21-.8-1.04-1.28-1.84-1.06L14.92 10l-6.9-6.43-1.93.51 4.14 7.17-4.97 1.33-1.97-1.54-1.45.39 1.82 3.16.77 1.33 1.6-.43 5.31-1.42 4.35-1.16L21 11.49c.81-.23 1.28-1.05 1.07-1.85z"/></svg></h2>
 <div class="lista">
   <div class="wiersz naglowki">
-    <span class="czas">Time</span><span class="lot">Flight</span><span class="skad">To</span><span class="typ">Aircraft</span>
+    <span class="czas">Time</span><span class="lot">Flight</span><span class="skad">To</span>
     <span class="status">Status</span>
   </div>
   <div id="odloty"></div>
@@ -322,13 +320,6 @@
     return dozwolone.includes(cyfry.length);
   }
 
-  // Typ samolotu w skrócie, np. "Boeing 777-300ER Passenger" -> "B777-300ER", "Airbus A350-900" -> "A350-900"
-  function skrocModel(m) {
-    if (!m) return "";
-    return m.replace(/\s*Passenger$/i, "").replace(/\s*Freighter$/i, " F")
-      .replace(/^Boeing\s+/i, "B").replace(/^Airbus\s+/i, "").trim();
-  }
-
   function przygotujLot(lot) {
     const m = lot.movement || {};
     const planowo = czytajCzas(m.scheduledTime);
@@ -344,7 +335,6 @@
       stand: m.gate || "",               // AeroDataBox podaje stand/bramkę w polu "gate"
       status: lot.status || "Unknown",
       cargo: !!lot.isCargo,
-      samolot: skrocModel(lot.aircraft && lot.aircraft.model),
       planowo, oczekiwany,
       ladowanie: czytajCzas(m.runwayTime) || czytajCzas(m.revisedTime)
     };
@@ -592,7 +582,6 @@
       if (ktory) w.appendChild(el("div", "kolejka", String(ktory)));
 
       const skad = el("div", "skad", l.skad);
-      w.appendChild(el("div", "typ", l.samolot));
       w.appendChild(skad);
 
 
