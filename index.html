@@ -110,23 +110,24 @@
     .sl-poz b { margin-left: 0.3em; }
     .naglowki { display: none; }
     .wiersz {
-      grid-template-columns: 40% minmax(0, 1fr) auto;
+      grid-template-columns: 27% minmax(0, 1fr) auto;
       align-items: start;
       grid-template-areas:
         "czas lot   status"
         "skad skad  skad";
-      gap: 4px 12px; padding: 12px; margin-bottom: 8px;
+      gap: 4px 10px; padding: 12px; margin-bottom: 8px;
       border: 1px solid var(--line); border-radius: 12px; background: var(--panel) !important;
       font-size: 17px;
     }
-    .czas { font-size: 26px; }
-    .lot { font-size: 18px; }
+    .czas { font-size: 22px; }
+    .lot { font-size: 22px; white-space: nowrap; }
+    .lot .linia { white-space: normal; }
     .stand { font-size: 30px; text-align: right; line-height: 1; }
     .stand .etykieta { display: block; font-size: 11px; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
     .term { display: none; }
     .skad { color: var(--muted); font-size: 14px; }
     .skad .t { color: var(--text); }
-    .status { font-size: 15px; text-align: right; }
+    .status { font-size: 22px; text-align: right; white-space: nowrap; }
     .delayed { display: block; width: max-content; margin: 3px 0 2px; font-size: 11px; }
     .lot, .status { padding-top: 4px; }
     footer span:last-child { font-size: 1.15em; }
@@ -193,7 +194,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "35";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "36";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
