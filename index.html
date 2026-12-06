@@ -51,7 +51,7 @@
   .temp .st-c { font-size: 0.5em; }
   .temp .zn { margin-right: 0.25em; }
   .slonce .temp { grid-column: 3; grid-row: 1 / span 2; align-self: center; margin-left: 0.9em; font-size: clamp(22px, 2.24vw, 53px); }
-  #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: left; }
+  #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: center; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
     border-radius: 10px; width: 44px; height: 44px; font-size: 20px;
@@ -212,7 +212,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "57";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "58";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -629,7 +629,7 @@
     const z = $("zegar");
     z.textContent = godzina(t);
     z.appendChild(el("span", "sek", ":" + dwie(t.getSeconds())));
-    $("dataTekst").textContent = DNI[t.getDay()] + ", " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
+    $("dataTekst").textContent = DNI[t.getDay()] + " " + dwie(t.getDate()) + "." + dwie(t.getMonth() + 1);
   }
 
   // ---------- Pętla: co minutę przeliczamy, co 15 min pobieramy ----------
