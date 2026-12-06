@@ -164,6 +164,7 @@
     color: var(--muted); font-size: clamp(11px, 1vw, 22px);
   }
   #info.blad { color: var(--red); }
+  @media (min-width: 701px) { footer > span:last-child { font-size: 0.6em; align-self: center; } }
 
   /* ---------- Okno ustawień ---------- */
   #okno {
@@ -222,7 +223,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "78";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "79";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
