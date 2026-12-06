@@ -97,7 +97,7 @@
   /* ---------- Lista lotów: telefon (wąski ekran) ---------- */
   @media (max-width: 700px) {
     header { grid-template-columns: auto 1fr auto; }
-    h1 { grid-column: 1; text-align: left; justify-self: start; }
+    h1 { grid-column: 1; text-align: left; justify-self: start; font-size: 30px; }
     .slonce { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: row; gap: 2.2em; font-size: 14px; margin-top: 6px; margin-bottom: 16px; }
     .sl-poz { display: flex; align-items: center; gap: 0.4em; }
     .sl-poz b { margin-left: 0.3em; }
@@ -186,7 +186,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "23";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "24";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
