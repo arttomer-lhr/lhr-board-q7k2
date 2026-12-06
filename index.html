@@ -219,7 +219,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "73";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "74";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -520,9 +520,9 @@
     if (s === "GateClosed") return ["Gate closed", "s-blisko"];
     const za = Math.round((l.oczekiwany - teraz) / MIN);
     if (za <= 0) return ["Departing now", "s-blisko"];
-    if (za <= 30) return ["in " + za + " min", "s-blisko"];
-    if (za < 120) return ["in " + za + " min", "s-ok"];
-    return ["in " + Math.floor(za / 60) + " h " + (za % 60) + " min", "s-ok"];
+    if (za <= 30) return [za + " min", "s-blisko"];
+    if (za < 120) return [za + " min", "s-ok"];
+    return [Math.floor(za / 60) + " h " + (za % 60) + " min", "s-ok"];
   }
 
   function opisStatusu(l, teraz) {
@@ -532,9 +532,9 @@
     if (s === "Arrived") return ["Landed " + godzina(l.ladowanie || l.oczekiwany), "s-wyladowal"];
     const za = Math.round((l.oczekiwany - teraz) / MIN);
     if (za <= 0) return ["Landing now", "s-blisko"];
-    if (za <= 30) return ["in " + za + " min", "s-blisko"];
-    if (za < 120) return ["in " + za + " min", "s-ok"];
-    return ["in " + Math.floor(za / 60) + " h " + (za % 60) + " min", "s-ok"];
+    if (za <= 30) return [za + " min", "s-blisko"];
+    if (za < 120) return [za + " min", "s-ok"];
+    return [Math.floor(za / 60) + " h " + (za % 60) + " min", "s-ok"];
   }
 
   // ---------- Rysowanie ----------
