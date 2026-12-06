@@ -209,7 +209,7 @@
   };
   // Loty, które obsługujemy. Każdy z nich dostaje zielony numer: który to dziś nasz samolot tej linii.
   const NASZE_LOTY = {
-    QR: [1, 3, 5, 7, 11, 15, 105, 107, 109, 111, 119],
+    QR: [1, 3, 5, 7, 11, 15, 105, 107, 109, 119],
     AC: [850, 852, 854, 856, 858, 860, 862, 864, 866, 868],
     SV: [109, 111, 117, 119, 121],
     LO: [279, 281, 285],
@@ -218,8 +218,10 @@
     RJ: [111],
     TG: [910, 916]
   };
-  const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "75";      // numer wersji programu (do automatycznej aktualizacji)
+  const LICZ_OD = "04:30";
+  // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
+  const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
+  const WERSJA = "76";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -327,6 +329,8 @@
   function naszLot(lot) {
     const kod = kodLinii(lot);
     if (!LINIE[kod]) return false;
+    const nr = parseInt(((lot.number || "").match(/\d+/) || ["0"])[0], 10);
+    if (POMIN.includes(kod + " " + nr)) return false;
     const dozwolone = TYLKO_CYFRY[kod];
     if (!dozwolone) return true;
     const cyfry = ((lot.number || "").match(/\d+/) || [""])[0].replace(/^0+/, "");
