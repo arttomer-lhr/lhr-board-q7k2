@@ -82,6 +82,7 @@
   }
   .lot { grid-area: lot; color: var(--amber); font-weight: bold; }
   @media (min-width: 701px) { .lot { padding-left: 20%; } }
+  .kolejka { grid-area: lot; align-self: center; margin-left: 72%; color: var(--green); font-weight: bold; font-variant-numeric: tabular-nums; pointer-events: none; }
   .lot .linia { display: block; font-size: 0.55em; color: var(--muted); font-weight: normal; }
   .skad { grid-area: skad; }
   .term { grid-area: term; }
@@ -115,7 +116,7 @@
       align-items: start;
       grid-template-areas:
         "czas lot   status"
-        "skad skad  skad";
+        "skad skad  nr";
       gap: 4px 10px; padding: 12px; margin-bottom: 8px;
       border: 1px solid var(--line); border-radius: 12px; background: var(--panel) !important;
       font-size: 17px;
@@ -129,6 +130,9 @@
     .skad { color: var(--muted); font-size: 14px; }
     .skad .t { color: var(--text); }
     .status { font-size: 22px; text-align: right; white-space: nowrap; }
+    .kolejka { grid-area: nr; margin-left: 0; justify-self: end; font-size: 22px; }
+    .lot { overflow: hidden; }
+    .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
     .delayed { display: block; width: max-content; margin: 3px 0 2px; font-size: 11px; }
     .lot, .status { padding-top: 4px; }
     footer span:last-child { font-size: 1.15em; }
@@ -195,7 +199,19 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "37";      // numer wersji programu (do automatycznej aktualizacji)
+  // Loty, które obsługujemy. Każdy z nich dostaje zielony numer: który to dziś nasz samolot tej linii.
+  const NASZE_LOTY = {
+    QR: [11, 107, 119, 3, 7, 109, 15, 5],
+    AC: [864, 856, 850, 858, 860],
+    SV: [111, 119, 109, 121, 117],
+    LO: [281, 279, 285],
+    MS: [783, 777],
+    ME: [201],
+    RJ: [111],
+    TG: [910]
+  };
+  const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
+  const WERSJA = "38";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -311,6 +327,8 @@
     const lotnisko = m.airport || {};
     return {
       numer: lot.number || "?",
+      kod: kodLinii(lot),
+      nr: parseInt(((lot.number || "").match(/\d+/) || ["0"])[0], 10),
       linia: LINIE[kodLinii(lot)] || (lot.airline && lot.airline.name) || "",
       skad: (lotnisko.name || lotnisko.municipalityName || "") + (lotnisko.iata ? " (" + lotnisko.iata + ")" : ""),
       terminal: m.terminal || "",
@@ -351,6 +369,8 @@
 
     trwa = true;
     pokazInfo("Loading data…", false);
+    const startPobrania = Date.now();
+    let udane = false;
     const url = "https://aerodatabox.p.rapidapi.com/flights/airports/iata/" + LOTNISKO +
       "?offsetMinutes=-60&durationMinutes=720&direction=Both" +
       "&withLeg=false&withCancelled=true&withCodeshared=false" +
@@ -372,6 +392,8 @@
         loty = (dane.arrivals || []).filter(naszLot).map(przygotujLot);
         odloty = (dane.departures || []).filter(naszLot).map(przygotujLot);
       }
+      zapamietajPrzyloty(loty, startPobrania - 60 * MIN, startPobrania + 660 * MIN);
+      udane = true;
       ostatniSukces = new Date();
       pokazInfo("Updated at " + godzina(ostatniSukces) + " · next update " + godzina(new Date((kwadrans(Date.now()) + 1) * CO_ILE_MINUT * MIN)), false);
     } catch (e) {
@@ -380,6 +402,100 @@
     }
     trwa = false;
     rysuj();
+    if (udane) uzupelnijLuki();
+  }
+
+  // ---------- Który to dziś nasz samolot danej linii (zielony numer) ----------
+  const nrLotu = (l) => l.kod + " " + l.nr;
+  const czyNaszNumer = (l) => !!(NASZE_LOTY[l.kod] && NASZE_LOTY[l.kod].includes(l.nr));
+  const czasLiczenia = (l) => (l.status.startsWith("Cancel") ? l.planowo : l.oczekiwany);
+  function poczatekDniaLiczenia(t) {   // ostatnia godzina LICZ_OD (np. 4:30) przed chwilą t
+    const d = new Date(t), m = minutyOdPolnocy(LICZ_OD);
+    d.setHours(Math.floor(m / 60), m % 60, 0, 0);
+    if (d.getTime() > t) d.setDate(d.getDate() - 1);
+    return d.getTime();
+  }
+  function czytajKolejke(dzien) {
+    try {
+      const k = JSON.parse(pamiec.czytaj("kolejka") || "null");
+      if (k && k.dzien === dzien) return k;
+    } catch (e) {}
+    return { dzien, loty: {}, pokryte: [] };
+  }
+  // Zapamiętujemy (na tym urządzeniu) nasze dzisiejsze przyloty i jaki przedział czasu już sprawdziliśmy.
+  function zapamietajPrzyloty(lista, od, doo) {
+    const dzien = poczatekDniaLiczenia(Date.now());
+    const k = czytajKolejke(dzien);
+    for (const l of lista) {
+      const t = czasLiczenia(l);
+      if (!t || !czyNaszNumer(l)) continue;
+      if (poczatekDniaLiczenia(t.getTime()) !== dzien) continue;
+      k.loty[nrLotu(l)] = { t: t.getTime(), c: (l.status.startsWith("Cancel") || l.status === "Diverted") ? 1 : 0 };
+    }
+    k.pokryte.push([od, doo]);
+    k.pokryte.sort((a, b) => a[0] - b[0]);
+    const scalone = [];
+    for (const p of k.pokryte) {
+      const o = scalone[scalone.length - 1];
+      if (o && p[0] <= o[1] + MIN) o[1] = Math.max(o[1], p[1]); else scalone.push(p.slice());
+    }
+    k.pokryte = scalone;
+    pamiec.zapisz("kolejka", JSON.stringify(k));
+  }
+  // Jakie godziny od LICZ_OD do teraz nie zostały jeszcze sprawdzone (np. telefon był wyłączony rano).
+  function luki() {
+    const dzien = poczatekDniaLiczenia(Date.now());
+    const k = czytajKolejke(dzien);
+    const koniec = Date.now() - 60 * MIN;
+    const wynik = [];
+    let cur = dzien;
+    for (const p of k.pokryte) {
+      if (cur >= koniec) break;
+      if (p[0] > cur) wynik.push([cur, Math.min(p[0], koniec)]);
+      cur = Math.max(cur, p[1]);
+    }
+    if (cur < koniec) wynik.push([cur, koniec]);
+    return wynik.filter(([a, b]) => b - a > 5 * MIN);
+  }
+  // Brakujące wcześniejsze przyloty pobieramy tylko raz (2 jednostki za każde 12 godzin).
+  let trwaLuki = false;
+  async function uzupelnijLuki() {
+    if (trybDemo || trwaLuki) return;
+    trwaLuki = true;
+    try {
+      for (const [a, b] of luki()) {
+        for (let od = a; od < b; od += 720 * MIN) {
+          const dlugosc = Math.min(720 * MIN, b - od);
+          const url = "https://aerodatabox.p.rapidapi.com/flights/airports/iata/" + LOTNISKO +
+            "?offsetMinutes=" + Math.floor((od - Date.now()) / MIN) + "&durationMinutes=" + Math.ceil(dlugosc / MIN) +
+            "&direction=Arrival&withLeg=false&withCancelled=true&withCodeshared=false" +
+            "&withCargo=false&withPrivate=false&withLocation=false";
+          const odp = await fetch(url, {
+            headers: { "X-RapidAPI-Key": klucz, "X-RapidAPI-Host": "aerodatabox.p.rapidapi.com" }
+          });
+          if (odp.status === 204) zapamietajPrzyloty([], od, od + dlugosc);
+          else if (odp.ok) {
+            const dane = await odp.json();
+            zapamietajPrzyloty((dane.arrivals || []).filter(naszLot).map(przygotujLot), od, od + dlugosc);
+          } else { trwaLuki = false; return; }
+        }
+      }
+    } catch (e) { /* spróbujemy przy następnym pobraniu */ }
+    trwaLuki = false;
+    rysuj();
+  }
+  function kolejnosc(l, lista) {
+    if (!czyNaszNumer(l) || l.status.startsWith("Cancel")) return 0;
+    let wpisy;
+    if (trybDemo) {
+      wpisy = lista.filter((x) => x.kod === l.kod && czyNaszNumer(x) && !x.status.startsWith("Cancel") && x.oczekiwany)
+        .map((x) => [nrLotu(x), x.oczekiwany.getTime()]);
+    } else {
+      const k = czytajKolejke(poczatekDniaLiczenia(Date.now()));
+      wpisy = Object.entries(k.loty).filter(([n, v]) => n.split(" ")[0] === l.kod && !v.c).map(([n, v]) => [n, v.t]);
+    }
+    wpisy.sort((a, b) => a[1] - b[1]);
+    return wpisy.findIndex((w) => w[0] === nrLotu(l)) + 1;
   }
 
   // ---------- Status po polsku ----------
@@ -462,6 +578,9 @@
       if (l.cargo) lot.appendChild(el("span", "cargo", "CARGO"));
       lot.appendChild(el("span", "linia", l.linia));
       w.appendChild(lot);
+
+      const ktory = odlot ? 0 : kolejnosc(l, lista);
+      if (ktory) w.appendChild(el("div", "kolejka", String(ktory)));
 
       const skad = el("div", "skad", l.skad);
       w.appendChild(skad);
