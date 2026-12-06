@@ -81,6 +81,7 @@
     color: var(--red); border: 1px solid var(--red); border-radius: 4px; padding: 0.3em 0.35em; line-height: 1.1;
   }
   .lot { grid-area: lot; color: var(--amber); font-weight: bold; }
+  @media (min-width: 701px) { .lot { padding-left: 20%; } }
   .lot .linia { display: block; font-size: 0.55em; color: var(--muted); font-weight: normal; }
   .skad { grid-area: skad; }
   .term { grid-area: term; }
@@ -194,7 +195,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "36";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "37";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
