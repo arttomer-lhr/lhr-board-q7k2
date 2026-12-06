@@ -49,6 +49,7 @@
   #zegar .sek { color: #ffffff; font-size: 0.7em; }
   .temp { color: var(--amber); margin-left: 0.9em; white-space: nowrap; }
   .temp .st-c { font-size: 0.5em; }
+  .temp .zn { margin-right: 0.25em; }
   #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: left; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
@@ -192,7 +193,7 @@
   const TYLKO_CYFRY = {
     AC: [3]
   };
-  const WERSJA = "29";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "30";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -602,7 +603,8 @@
       const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=51.47&longitude=-0.4543&current=temperature_2m");
       const d = await r.json();
       const t = Math.round(d.current.temperature_2m);
-      $("temp").innerHTML = (t > 0 ? "+" : "") + (t === 0 ? 0 : t) + '°<span class="st-c">C</span>';
+      const zn = t > 0 ? "+" : (t < 0 ? "−" : "");
+      $("temp").innerHTML = (zn ? '<span class="zn">' + zn + '</span>' : "") + Math.abs(t) + '°<span class="st-c">C</span>';
     } catch (e) { /* brak internetu – zostawiamy poprzednią wartość */ }
   }
 
