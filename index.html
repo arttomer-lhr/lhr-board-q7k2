@@ -223,7 +223,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "79";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "80";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -752,9 +752,9 @@
       const d = await r.json();
       const t = Math.round(d.current.temperature_2m);
       const zn = t > 0 ? "+" : (t < 0 ? "−" : "");
-      $("temp").innerHTML = (zn ? '<span class="zn">' + zn + '</span>' : "") + Math.abs(t) + '°<span class="st-c">C</span>';
+      $("temp").innerHTML = (zn ? '<span class="zn">' + zn + '</span>' : "") + Math.abs(t) + '°';
       $("wiatr").innerHTML = (zn ? '<span class="zn" style="visibility:hidden">' + zn + '</span>' : "") +
-        Math.round(d.current.wind_speed_10m) + '<span class="w-et"> km/h</span><span class="w-et w-nap">wind</span>';
+        Math.round(d.current.wind_speed_10m) + '<span class="w-et"> km/h</span>';
     } catch (e) { /* brak internetu – zostawiamy poprzednią wartość */ }
   }
 
