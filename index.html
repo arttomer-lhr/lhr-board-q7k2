@@ -50,6 +50,7 @@
   .temp { color: var(--amber); margin-left: 0.9em; white-space: nowrap; }
   .temp .st-c { font-size: 0.5em; }
   .temp .zn { margin-right: 0.25em; }
+  .slonce .temp { grid-column: 3; grid-row: 1 / span 2; align-self: center; margin-left: 1.5em; font-size: clamp(28px, 2.8vw, 66px); }
   #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: left; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
@@ -104,7 +105,7 @@
     header { grid-template-columns: auto 1fr auto; }
     h1 { grid-column: 1; text-align: left; justify-self: start; font-size: 30px; }
     #data { white-space: nowrap; font-size: 13px; }
-    .temp { margin-left: 0.6em; }
+    .slonce .temp { grid-column: auto; grid-row: auto; margin-left: 0; font-size: 26px; line-height: 1; }
     .prawo { gap: 8px; }
     .ikona { width: 40px; height: 40px; }
     .slonce { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: row; gap: 2.2em; font-size: 14px; margin-top: 6px; margin-bottom: 16px; }
@@ -211,7 +212,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "55";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "56";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -225,12 +226,13 @@
   <div class="slonce" id="slonce">
     <span class="sl-poz"><span class="sl-ik sl-wsch"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3l3 3.5h-2v3h-2v-3H9zM4.2 10.8l1.4-1.4 1.8 1.8-1.4 1.4zm12.6.4l1.8-1.8 1.4 1.4-1.8 1.8zM12 11a5 5 0 0 1 5 5H7a5 5 0 0 1 5-5zM2 17h20v2H2z"/></svg></span><span class="sl-et">Sunrise</span> <b id="wschod">--:--</b></span>
     <span class="sl-poz"><span class="sl-ik sl-zach"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 10l-3-3.5h2v-3h2v3h2zM4.2 10.8l1.4-1.4 1.8 1.8-1.4 1.4zm12.6.4l1.8-1.8 1.4 1.4-1.8 1.8zM12 11a5 5 0 0 1 5 5H7a5 5 0 0 1 5-5zM2 17h20v2H2z"/></svg></span><span class="sl-et">Sunset</span> <b id="zachod">--:--</b></span>
+    <span id="temp" class="temp"></span>
   </div>
   <h1><span class="menzies">M<span class="reszta">ENZIES</span></span></h1>
   <div class="prawo">
     <div>
       <div id="zegar">--:--</div>
-      <div id="data"><span id="dataTekst"></span><span id="temp" class="temp"></span></div>
+      <div id="data"><span id="dataTekst"></span></div>
     </div>
     <button class="ikona" id="btnOdswiez" title="Refresh now" aria-label="Refresh now">↻</button>
     <button class="ikona" id="btnUstawienia" title="Settings" aria-label="Settings">⚙︎</button>
