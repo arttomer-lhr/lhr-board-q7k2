@@ -112,7 +112,7 @@
     .sl-poz b { margin-left: 0.3em; }
     .naglowki { display: none; }
     .wiersz {
-      grid-template-columns: 25% auto minmax(14px, 1fr) auto;
+      grid-template-columns: 23% 80px 26px minmax(0, 1fr);
       align-items: start; align-content: start;
       grid-template-areas:
         "czas lot  nr   status"
@@ -131,7 +131,7 @@
     .skad .t { color: var(--text); }
     .status { font-size: 22px; text-align: right; white-space: nowrap; }
     .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: 22px; }
-    .lot { overflow: hidden; }
+    .lot { overflow: visible; }
     .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
     .delayed { display: block; width: max-content; margin: 3px 0 2px; font-size: 11px; }
     .lot, .status { padding-top: 4px; }
@@ -211,7 +211,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "51";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "52";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
