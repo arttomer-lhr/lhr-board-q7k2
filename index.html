@@ -54,8 +54,9 @@
   #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: center; }
   .ikona {
     background: var(--panel); border: 1px solid var(--line); color: var(--text);
-    border-radius: 10px; width: 44px; height: 44px; font-size: 20px;
+    border-radius: 4px; width: 15px; height: 15px; font-size: 9px; padding: 0; line-height: 1;
   }
+  .stopka-lewo { display: flex; align-items: center; gap: 6px; }
 
   #demo {
     display: none; background: var(--blue); color: #000; font-weight: bold; border-radius: 8px;
@@ -107,7 +108,7 @@
     #data { white-space: nowrap; font-size: 13px; }
     .slonce .temp { grid-column: auto; grid-row: auto; margin-left: -0.6em; font-size: 21px; line-height: 1; }
     .prawo { gap: 8px; }
-    .ikona { width: 40px; height: 40px; }
+    .ikona { width: 15px; height: 15px; }
     .slonce { grid-column: 1 / -1; grid-row: 2; display: flex; flex-direction: row; gap: 2.2em; font-size: 14px; margin-top: 6px; margin-bottom: 16px; }
     .sl-poz { display: flex; align-items: center; gap: 0.4em; }
     .sl-poz b { margin-left: 0.3em; }
@@ -136,7 +137,7 @@
     .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
     .delayed { display: block; width: max-content; margin: 3px 0 2px; font-size: 11px; }
     .lot, .status { padding-top: 4px; }
-    footer span:last-child { font-size: 1.15em; }
+    footer > span:last-child { font-size: 1.15em; }
   }
   .skad .t { white-space: nowrap; }
   @media (min-width: 701px) { .skad .t { display: none; } }
@@ -212,7 +213,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "58";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "59";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -234,8 +235,6 @@
       <div id="zegar">--:--</div>
       <div id="data"><span id="dataTekst"></span></div>
     </div>
-    <button class="ikona" id="btnOdswiez" title="Refresh now" aria-label="Refresh now">↻</button>
-    <button class="ikona" id="btnUstawienia" title="Settings" aria-label="Settings">⚙︎</button>
   </div>
 </header>
 
@@ -262,7 +261,11 @@
 <div class="pusto" id="pustoOdloty">No more departures for our airlines today.</div>
 
 <footer>
-  <span id="info">Starting…</span>
+  <div class="stopka-lewo">
+    <button class="ikona" id="btnOdswiez" title="Refresh now" aria-label="Refresh now">↻</button>
+    <button class="ikona" id="btnUstawienia" title="Settings" aria-label="Settings">⚙︎</button>
+    <span id="info">Starting…</span>
+  </div>
   <span style="color: var(--green); font-weight: bold;">Artur Tomaszewski</span>
 </footer>
 
