@@ -211,7 +211,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "43";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "44";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -576,7 +576,6 @@
 
       const lot = el("div", "lot", l.numer);
       if (l.cargo) lot.appendChild(el("span", "cargo", "CARGO"));
-      lot.appendChild(el("span", "linia", l.linia));
       w.appendChild(lot);
 
       const ktory = odlot ? 0 : kolejnosc(l, lista);
