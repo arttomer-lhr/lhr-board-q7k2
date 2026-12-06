@@ -211,7 +211,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "40";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "41";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 15;  // co ile minut pobierać nowe dane
@@ -330,7 +330,7 @@
       kod: kodLinii(lot),
       nr: parseInt(((lot.number || "").match(/\d+/) || ["0"])[0], 10),
       linia: LINIE[kodLinii(lot)] || (lot.airline && lot.airline.name) || "",
-      skad: (lotnisko.name || lotnisko.municipalityName || "") + (lotnisko.iata ? " (" + lotnisko.iata + ")" : ""),
+      skad: lotnisko.name || lotnisko.municipalityName || lotnisko.iata || "",
       terminal: m.terminal || "",
       stand: m.gate || "",               // AeroDataBox podaje stand/bramkę w polu "gate"
       status: lot.status || "Unknown",
