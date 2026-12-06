@@ -52,7 +52,7 @@
   .temp .zn { margin-right: 0.25em; }
   .slonce .temp { grid-column: 3; grid-row: 1; align-self: center; margin-left: 1.3em; font-size: 1em; }
   .slonce .wiatr .w-et { font-size: 0.6em; }
-  .slonce .wiatr .w-nap { margin-left: 0.8em; }
+  .slonce .wiatr .w-nap { margin-left: 0.45em; }
   .slonce .wiatr .zn { margin-right: 0.25em; }
   .slonce .wiatr { grid-column: 3; grid-row: 2; align-self: center; margin-left: 1.3em; color: var(--amber); white-space: nowrap; }
   #data { font-size: clamp(14px, 1.4vw, 33px); color: var(--pink); text-align: center; }
@@ -219,7 +219,7 @@
     TG: [910, 916]
   };
   const LICZ_OD = "04:30";  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "70";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "71";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 5;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -748,7 +748,7 @@
       const zn = t > 0 ? "+" : (t < 0 ? "−" : "");
       $("temp").innerHTML = (zn ? '<span class="zn">' + zn + '</span>' : "") + Math.abs(t) + '°<span class="st-c">C</span>';
       $("wiatr").innerHTML = (zn ? '<span class="zn" style="visibility:hidden">' + zn + '</span>' : "") +
-        Math.round(d.current.wind_speed_10m) + '<span class="w-et"> km/h</span><span class="w-et w-nap">Wind</span>';
+        Math.round(d.current.wind_speed_10m) + '<span class="w-et"> km/h</span><span class="w-et w-nap">wind</span>';
     } catch (e) { /* brak internetu – zostawiamy poprzednią wartość */ }
   }
 
