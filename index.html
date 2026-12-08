@@ -62,7 +62,7 @@
     border-radius: 4px; width: 15px; height: 15px; font-size: 9px; padding: 0; line-height: 1;
   }
   .stopka-lewo { display: flex; align-items: center; gap: 6px; }
-  #wyladowane { color: var(--pink); margin-left: 1.5em; white-space: nowrap; }
+  #wyladowane { color: var(--pink); margin-left: 0.75em; white-space: nowrap; font-size: 2em; line-height: 1; }
 
   #demo {
     display: none; background: var(--blue); color: #000; font-weight: bold; border-radius: 8px;
@@ -212,7 +212,7 @@
   // Loty, które obsługujemy. Każdy z nich dostaje zielony numer: który to dziś nasz samolot tej linii.
   const NASZE_LOTY = {
     QR: [1, 3, 5, 7, 11, 15, 105, 107, 109, 119],
-    AC: [850, 852, 854, 856, 858, 860, 862, 864, 866, 868],
+    AC: [850, 852, 854, 856, 858, 860, 862, 864, 866, 868, 2080],
     SV: [109, 111, 113, 117, 119, 121],
     LO: [279, 281, 285],
     MS: [777, 779, 783],
@@ -223,7 +223,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "82";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "83";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 8;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -333,6 +333,7 @@
     if (!LINIE[kod]) return false;
     const nr = parseInt(((lot.number || "").match(/\d+/) || ["0"])[0], 10);
     if (POMIN.includes(kod + " " + nr)) return false;
+    if (NASZE_LOTY[kod] && NASZE_LOTY[kod].includes(nr)) return true;  // nasz numer zawsze widoczny (np. AC 2080)
     const dozwolone = TYLKO_CYFRY[kod];
     if (!dozwolone) return true;
     const cyfry = ((lot.number || "").match(/\d+/) || [""])[0].replace(/^0+/, "");
