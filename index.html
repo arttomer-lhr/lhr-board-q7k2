@@ -131,9 +131,9 @@
       font-size: calc(19px * var(--k, 1));
     }
     #loty, #odloty { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* wszystkie ramki równe = najwyższa treść */
-    .czas { font-size: calc(27px * var(--k, 1)); }
+    .czas { font-size: 24px; }
     .czas .plan { font-size: calc(12px * var(--k, 1)); white-space: nowrap; }
-    .lot { font-size: calc(26px * var(--k, 1)); white-space: nowrap; }
+    .lot { font-size: 23px; white-space: nowrap; }
     .lot .linia { white-space: normal; }
     .stand { font-size: 30px; text-align: right; line-height: 1; }
     .stand .etykieta { display: block; font-size: 11px; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
@@ -141,7 +141,7 @@
     .skad { color: var(--muted); font-size: calc(17px * var(--k, 1)); align-self: start; }
     .skad .t { color: var(--text); }
     .status { font-size: 22px; text-align: right; white-space: nowrap; justify-self: end; }
-    .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: calc(27px * var(--k, 1)); }
+    .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: 24px; }
     .lot { overflow: visible; }
     .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
     .delayed { display: block; width: max-content; margin: 2px 0 0; font-size: calc(12px * var(--k, 1)); top: 0; }
@@ -225,7 +225,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "89";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "90";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 8;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
