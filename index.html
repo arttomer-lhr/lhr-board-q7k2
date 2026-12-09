@@ -223,7 +223,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "84";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "85";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 8;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -661,7 +661,7 @@
 
   // ---------- Pętla: co minutę przeliczamy, co 15 min pobieramy ----------
   // Raz na 15 minut sprawdź, czy w internecie nie ma nowszej wersji tablicy – jeśli tak, przeładuj.
-  let ostatniSprawdzWersji = Date.now();
+  let ostatniSprawdzWersji = 0;   // sprawdzamy wersję od razu po otwarciu
   async function sprawdzWersje() {
     if (!/^https?:/.test(location.protocol)) return;
     if (Date.now() - ostatniSprawdzWersji < CO_ILE_MINUT * MIN) return;
@@ -669,7 +669,7 @@
     try {
       const t = await (await fetch(location.pathname + "?wersja=" + Date.now(), { cache: "no-store" })).text();
       const m = t.match(/const WERSJA = "([^"]+)"/);
-      if (m && m[1] !== WERSJA) location.reload();
+      if (m && m[1] !== WERSJA) location.replace(location.pathname + "?v=" + m[1]);   // nowy adres = telefon nie bierze starej kopii
     } catch (e) {}
   }
 
