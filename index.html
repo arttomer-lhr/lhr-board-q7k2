@@ -126,10 +126,11 @@
       grid-template-areas:
         "czas lot  nr   status"
         "skad skad skad skad";
-      gap: 2px 6px; padding: 8px 12px; margin-bottom: 8px; min-height: 101px;
+      gap: 2px 6px; padding: 8px 12px 2px; margin-bottom: 0; min-height: 0;
       border: 1px solid var(--line); border-radius: 12px; background: var(--panel) !important;
       font-size: 17px;
     }
+    #loty, #odloty { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* wszystkie ramki równe = najwyższa treść */
     .czas { font-size: 22px; }
     .lot { font-size: 22px; white-space: nowrap; }
     .lot .linia { white-space: normal; }
@@ -223,7 +224,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "85";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "86";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 8;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
@@ -277,6 +278,7 @@
     <button class="ikona" id="btnUstawienia" title="Settings" aria-label="Settings">⚙︎</button>
     <span id="info">Starting…</span>
     <span id="wyladowane"></span>
+    <span id="wersja" style="color: var(--muted); font-size: 0.7em; margin-left: 1em;"></span>
   </div>
   <span style="color: var(--green); font-weight: bold;">Artur Tomaszewski</span>
 </footer>
@@ -556,6 +558,7 @@
     rysujListe(loty, "loty", "pusto", ILE_PRZYLOTOW, false);
     rysujListe(odloty, "odloty", "pustoOdloty", ILE_ODLOTOW, true);
     $("wyladowane").textContent = "LT: " + ileWyladowalo();
+    $("wersja").textContent = "v" + WERSJA;
   }
 
   // Ile naszych samolotów (z listy NASZE_LOTY) wylądowało dziś od LICZ_OD (np. 4:30) do teraz.
