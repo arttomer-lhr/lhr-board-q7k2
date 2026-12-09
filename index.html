@@ -144,7 +144,7 @@
     .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: 24px; }
     .lot { overflow: visible; }
     .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
-    .delayed { display: block; width: max-content; margin: 2px 0 0; font-size: calc(12px * var(--k, 1)); top: 0; }
+    .delayed { display: block; width: max-content; margin: 2px 0 0; font-size: calc(9.6px * var(--k, 1)); top: 0; border-width: 1.6px; border-radius: 3px; }
     .lot, .status { padding-top: 4px; }
     footer > span:last-child { font-size: 1.15em; }
   }
@@ -225,7 +225,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "90";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "91";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 8;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
