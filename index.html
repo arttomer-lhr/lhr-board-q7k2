@@ -121,29 +121,30 @@
     .sl-poz b { margin-left: 0.3em; }
     .naglowki { display: none; }
     .wiersz {
-      grid-template-columns: 23% 80px 66px minmax(0, 1fr);
+      grid-template-columns: 24% 110px 30px minmax(0, 1fr);
       align-items: start; align-content: start;
       grid-template-areas:
         "czas lot  nr   status"
         "czas skad skad skad";
       gap: 2px 6px; padding: 8px 12px 6px; margin-bottom: 0; min-height: 0; grid-template-rows: auto 1fr;
       border: 1px solid var(--line); border-radius: 12px; background: var(--panel) !important;
-      font-size: 17px;
+      font-size: 19px;
     }
     #loty, #odloty { display: grid; grid-auto-rows: 1fr; gap: 8px; }   /* wszystkie ramki równe = najwyższa treść */
-    .czas { font-size: 22px; }
-    .lot { font-size: 22px; white-space: nowrap; }
+    .czas { font-size: 27px; }
+    .czas .plan { font-size: 12px; white-space: nowrap; }
+    .lot { font-size: 26px; white-space: nowrap; }
     .lot .linia { white-space: normal; }
     .stand { font-size: 30px; text-align: right; line-height: 1; }
     .stand .etykieta { display: block; font-size: 11px; color: var(--muted); font-weight: normal; letter-spacing: 0.1em; }
     .term { display: none; }
-    .skad { color: var(--muted); font-size: 14px; align-self: start; }
+    .skad { color: var(--muted); font-size: 17px; align-self: start; }
     .skad .t { color: var(--text); }
     .status { font-size: 22px; text-align: right; white-space: nowrap; justify-self: end; }
-    .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: 22px; }
+    .kolejka { grid-area: nr; width: auto; margin-left: 0; justify-self: center; align-self: start; padding-top: 4px; font-size: 27px; }
     .lot { overflow: visible; }
     .lot .cargo { display: block; width: max-content; margin: 2px 0 0 0; }
-    .delayed { display: block; width: max-content; margin: 2px 0 0; font-size: 11px; top: 0; }
+    .delayed { display: block; width: max-content; margin: 2px 0 0; font-size: 12px; top: 0; }
     .lot, .status { padding-top: 4px; }
     footer > span:last-child { font-size: 1.15em; }
   }
@@ -224,7 +225,7 @@
   const LICZ_OD = "04:30";
   // Loty, których w ogóle nie pokazujemy na tablicy (nie obsługujemy ich).
   const POMIN = ["QR 111"];  // od tej godziny liczymy nasze samoloty (1., 2., 3. …)
-  const WERSJA = "87";      // numer wersji programu (do automatycznej aktualizacji)
+  const WERSJA = "88";      // numer wersji programu (do automatycznej aktualizacji)
   const ILE_PRZYLOTOW = 8;  // ile przylotów pokazać
   const ILE_ODLOTOW = 8;    // ile odlotów pokazać
   const CO_ILE_MINUT = 20;  // co ile minut pobierać nowe dane
